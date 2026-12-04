@@ -19,13 +19,23 @@ const fullTitle =
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta
       name="referrer"
-      content={advertising.slot ? "strict-origin" : "no-referrer"}
+      content={advertising.scriptUrl ? "strict-origin" : "no-referrer"}
     />
     {
       advertising.verification && (
         <meta
           name="google-adsense-account"
           content={advertising.verification}
+        />
+      )
+    }
+    {
+      advertising.scriptUrl && (
+        <script
+          is:inline
+          async
+          src={advertising.scriptUrl}
+          crossorigin="anonymous"
         />
       )
     }
@@ -44,11 +54,6 @@ const fullTitle =
         location.origin === "https://mathmyproject.com" &&
         !["area", "estimate", "v"].some((key) => params.has(key))
       ) {
-        const loader = document.createElement("script");
-        loader.async = true;
-        loader.crossOrigin = "anonymous";
-        loader.src = `https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=${client}`;
-        document.head.append(loader);
         const placement =
           document.querySelector<HTMLTemplateElement>("#calculator-ad");
         if (placement) {
@@ -101,6 +106,13 @@ const fullTitle =
         <a class="brand" href="/">Math My Project</a>
         <nav aria-label="Footer">
           <a href="/about/">About</a><a href="/privacy/">Privacy</a>
+          <a
+            class="coffee-link"
+            href="https://venmo.com/u/bnsmth235"
+            rel="noreferrer"
+          >
+            <span aria-hidden="true">☕</span> Buy me a coffee via Venmo
+          </a>
         </nav>
       </div>
     </footer>

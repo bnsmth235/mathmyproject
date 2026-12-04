@@ -57,20 +57,18 @@ calculator page. Astro generates the canonical routes and XML sitemap.
 
 Set these optional build variables, then rebuild and deploy.
 
-| Variable               | Value                                                                |
-| ---------------------- | -------------------------------------------------------------------- |
-| `SITE_CONTACT_EMAIL`   | A monitored mailbox published on About and Privacy                   |
-| `ADSENSE_PUBLISHER_ID` | Your Google-provided `pub-` ID                                       |
-| `ADSENSE_VERIFY`       | `true` to publish the Google AdSense verification meta tag           |
-| `ADSENSE_LIVE`         | Defaults to off. Set to `true` only after approval and consent setup |
-| `ADSENSE_SLOT_ID`      | Numeric ID of a responsive display ad unit                           |
+| Variable               | Value                                                      |
+| ---------------------- | ---------------------------------------------------------- |
+| `SITE_CONTACT_EMAIL`   | A monitored mailbox published on About and Privacy         |
+| `ADSENSE_PUBLISHER_ID` | Override the default publisher ID `pub-1023248945910368`   |
+| `ADSENSE_VERIFY`       | `true` to publish the Google AdSense verification meta tag |
+| `ADSENSE_LIVE`         | Set to `false` to omit the AdSense script                  |
+| `ADSENSE_SLOT_ID`      | Numeric ID of a responsive display ad unit                 |
 
-A Publisher ID generates the Google seller line in root `/ads.txt`. Without
-one, the file is empty. Compare the generated line with your AdSense account
-instructions and verify the public HTTPS URL returns 200 and plain text after
-deployment. Verification uses Google's supported meta tag while advertising is
-disabled. Live manual delivery is limited to the production apex and one
-placement in calculator explanatory content. Shared input URLs skip ad loading.
+The shared page head includes the AdSense script for the configured publisher.
+The same publisher ID generates the seller line in `/ads.txt`. Optional manual
+ad placement is limited to calculator explanatory content on the production
+domain and is skipped on shared input URLs.
 
 ### Site owner checklist
 
@@ -87,15 +85,14 @@ placement in calculator explanatory content. Shared input URLs skip ad loading.
    opt-outs, restricted processing and Global Privacy Control handling.
    Set the privacy policy URL to `https://mathmyproject.com/privacy/`.
    Confirm that the policy matches the selected ad partners and practices.
-5. Create a responsive display unit, set its slot ID, and leave Auto ads
-   off in the AdSense account. To use Auto ads later, review Google's account
-   placement preview and exclusions, exclude calculator controls, and disable
-   overlays such as anchors and vignettes before activation.
-6. After approval and consent setup, enable live ads and deploy. Use the
-   account's message preview tools to verify regional choices, consent
+5. Enable Auto ads for the site under Ads in the AdSense account. Review the
+   placement preview. For desktop ads on both sides, open Overlay formats,
+   enable Side rail ads, and set Advanced settings > Side rail ad position to
+   Left and right. Apply the settings to the site. Set a slot ID only if you
+   also want a manual display unit.
+6. Use the account's message preview tools to verify regional choices, consent
    revocation, and US opt-out links. Check mobile and desktop for unobstructed
    inputs and results and acceptable layout shift. Avoid clicking your own ads.
 
-Disable advertising by removing `ADSENSE_LIVE` or setting it to `false`
-and redeploying. This preserves verification and the seller line while the
-publisher ID stays configured.
+Disable the AdSense script by setting `ADSENSE_LIVE` to `false` and redeploying.
+The verification and seller entries are configured independently.

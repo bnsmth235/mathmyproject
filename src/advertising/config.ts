@@ -11,14 +11,17 @@ export function advertisingSettings({
       "ADSENSE_PUBLISHER_ID must be the pub- ID supplied by Google.",
     );
   }
-  if (enabled && (!publisher || !/^\d+$/.test(slot))) {
+  if (enabled && (!publisher || (slot && !/^\d+$/.test(slot)))) {
     throw new Error(
-      "Live AdSense requires a publisher ID and a manual display ad slot.",
+      "Live AdSense requires a publisher ID. A manual ad slot, if supplied, must be numeric.",
     );
   }
   const client = publisher ? `ca-${publisher}` : "";
   return {
     client,
+    scriptUrl: enabled
+      ? `https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=${client}`
+      : "",
     verification: verification ? client : "",
     slot: enabled ? slot : "",
     adsText: publisher
@@ -28,8 +31,9 @@ export function advertisingSettings({
 }
 
 export const advertising = advertisingSettings({
-  publisher: import.meta.env?.ADSENSE_PUBLISHER_ID?.trim(),
+  publisher:
+    import.meta.env?.ADSENSE_PUBLISHER_ID?.trim() || "pub-1023248945910368",
   verification: import.meta.env?.ADSENSE_VERIFY === "true",
-  enabled: import.meta.env?.ADSENSE_LIVE === "true",
+  enabled: import.meta.env?.ADSENSE_LIVE !== "false",
   slot: import.meta.env?.ADSENSE_SLOT_ID?.trim(),
 });

@@ -1,6 +1,12 @@
 import { expect, test } from "@playwright/test";
 import { calculators, toolPath } from "../src/calculators/directory";
 
+test.beforeEach(async ({ context }) => {
+  await context.route("https://pagead2.googlesyndication.com/**", (route) =>
+    route.abort(),
+  );
+});
+
 test("the homepage links to all calculator routes and sitemap lists them", async ({
   page,
   request,
@@ -46,7 +52,7 @@ test("mulch compares bulk and bags and restores shared estimates on mobile", asy
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(
     320,
   );
-  await expect(page.locator(".adsbygoogle")).toHaveCount(0);
+  await expect(page.locator(".calculator-ad")).toHaveCount(0);
 });
 
 test("fence estimates show endpoint counts and reject holes too small for the post", async ({
