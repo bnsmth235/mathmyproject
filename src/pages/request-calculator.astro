@@ -1,0 +1,83 @@
+---
+import Site from "../layouts/Site.astro";
+import { calculatorRequestRecipient } from "../calculators/request";
+
+const recipient = calculatorRequestRecipient(
+  import.meta.env.SITE_CONTACT_EMAIL,
+);
+---
+
+<Site
+  title="Request a calculator"
+  description="Suggest a calculator for a construction, landscaping, or DIY project."
+>
+  <div class="article intro">
+    <h1>Request a calculator</h1>
+    {
+      recipient ? (
+        <>
+          <p>
+            What are you trying to estimate? Tell us which measurements you have
+            and what result would help.
+          </p>
+          <form data-calculator-request data-recipient={recipient} hidden>
+            <label class="option">
+              Calculator idea
+              <input name="calculator" required maxlength="100" />
+            </label>
+            <label class="option">
+              What should it calculate?
+              <textarea name="details" rows="5" required maxlength="600" />
+            </label>
+            <p class="option">
+              <button type="submit">Open email draft</button>
+            </p>
+            <p role="status" />
+            <a data-draft hidden>
+              Open draft again
+            </a>
+          </form>
+          <noscript>
+            <p>
+              <a href={`mailto:${recipient}`}>Email your calculator idea</a>.
+            </p>
+          </noscript>
+        </>
+      ) : (
+        <p>Calculator requests are currently unavailable.</p>
+      )
+    }
+    <a href="/calculators/">Browse calculators</a>
+  </div>
+</Site>
+
+<script>
+  import { calculatorRequestDraft } from "../calculators/request";
+
+  const form = document.querySelector<HTMLFormElement>(
+    "[data-calculator-request]",
+  );
+  if (form) {
+    const draft = form.querySelector<HTMLAnchorElement>("[data-draft]")!;
+    const status = form.querySelector<HTMLElement>('[role="status"]')!;
+    form.addEventListener("submit", (event) => {
+      event.preventDefault();
+      const fields = new FormData(form);
+      const href = calculatorRequestDraft(
+        form.dataset.recipient ?? "",
+        String(fields.get("calculator")),
+        String(fields.get("details")),
+      );
+      if (!href) {
+        draft.hidden = true;
+        status.textContent = "Enter a calculator idea and description.";
+        return;
+      }
+      draft.href = href;
+      draft.hidden = false;
+      status.textContent = "Review and send the draft in your email app.";
+      draft.click();
+    });
+    form.hidden = false;
+  }
+</script>

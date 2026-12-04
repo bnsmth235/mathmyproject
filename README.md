@@ -41,6 +41,13 @@ path and query. After a production smoke test, disable the temporary production
 Verify the Search Console domain property with a DNS TXT record and submit
 `/sitemap-index.xml`.
 
+## Calculator requests
+
+Set `SITE_CONTACT_EMAIL` in Workers Builds to enable the public calculator
+request form. It opens a draft in the visitor's email app for them to send.
+Use a monitored address with spam filtering. The site has no form submission
+endpoint.
+
 ## Adding a calculator
 
 The directory includes Cubic Yard, Gravel, Concrete Slab, Square Footage,

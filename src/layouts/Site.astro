@@ -1,6 +1,7 @@
 ---
 import "../styles/site.css";
 import { advertising } from "../advertising/config";
+import { calculatorRequestRecipient } from "../calculators/request";
 interface Props {
   title: string;
   description: string;
@@ -10,6 +11,9 @@ const { title, description, missing = false } = Astro.props;
 const url = new URL(Astro.url.pathname, Astro.site);
 const fullTitle =
   Astro.url.pathname === "/" ? title : `${title} | Math My Project`;
+const acceptsCalculatorRequests = calculatorRequestRecipient(
+  import.meta.env.SITE_CONTACT_EMAIL,
+);
 ---
 
 <!doctype html>
@@ -106,6 +110,11 @@ const fullTitle =
         <a class="brand" href="/">Math My Project</a>
         <nav aria-label="Footer">
           <a href="/about/">About</a><a href="/privacy/">Privacy</a>
+          {
+            acceptsCalculatorRequests && (
+              <a href="/request-calculator/">Request a calculator</a>
+            )
+          }
           <a
             class="coffee-link"
             href="https://venmo.com/u/bnsmth235"
