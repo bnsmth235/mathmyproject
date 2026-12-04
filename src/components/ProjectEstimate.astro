@@ -50,7 +50,11 @@ const bulk: Field = ["bulkRate", "Bulk price (USD/yd³)"];
 const bagPrice: Field = ["bagRate", "Price per bag (USD)"];
 ---
 
-<div class="calculator" data-project-estimate={tool}>
+<div
+  class="calculator"
+  data-project-estimate={tool}
+  google-side-rail-overlap="false"
+>
   <form novalidate>
     <h2>Project measurements</h2>
     <p class="muted">Example dimensions. Edit them to estimate your project.</p>

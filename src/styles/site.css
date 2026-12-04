@@ -115,7 +115,26 @@ h2 {
 }
 .footer-inner nav {
   display: flex;
+  flex-wrap: wrap;
+  align-items: center;
   gap: 1rem;
+}
+.coffee-link {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4rem;
+  min-height: 44px;
+  padding: 0.35rem 0.75rem;
+  border-radius: 0.5rem;
+  background: #ffdd70;
+  color: var(--ink);
+  font-weight: 650;
+  text-decoration: none;
+}
+.coffee-link:hover {
+  background: #fbd153;
+  text-decoration: underline;
 }
 main {
   padding-bottom: 4rem;
