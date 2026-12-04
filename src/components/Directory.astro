@@ -1,0 +1,240 @@
+---
+import { calculators, toolPath } from "../calculators/directory";
+const { search = false } = Astro.props;
+const categories = [...new Set(calculators.map((tool) => tool.category))];
+const cardDetails = {
+  "cubic-yard": [
+    "Landscaping & fill",
+    "L × W × D → yd³",
+    "M12 2 3 7v10l9 5 9-5V7zM3 7l9 5 9-5m-9 5v10",
+  ],
+  gravel: [
+    "Landscaping & driveways",
+    "yd³ × density → tons",
+    "m4 15 4-5 4 4-2 5H5zm9-7 3-4 4 2v5l-5 1zm1 9 4-3 4 3-2 4h-5z",
+  ],
+  "concrete-slab": [
+    "Concrete & masonry",
+    "yd³ + bag counts",
+    "m2 8 10-5 10 5-10 5zm0 4 10 5 10-5M2 16l10 5 10-5",
+  ],
+  "square-footage": [
+    "Measurements & conversions",
+    "Σ areas → ft² / m²",
+    "M4 4h16v16H4zM4 15h4m3 5v-4m5 4v-3M4 10h3",
+  ],
+  mulch: ["Garden beds", "Volume + bags", "M3 19h18M5 16l4-6 4 6m-1 0 3-4 4 4"],
+  soil: [
+    "Raised beds & gardens",
+    "Fill volume + bags",
+    "M3 10h18l-2 9H5zM12 10V5m0 2c0-3 2-4 5-4",
+  ],
+  "board-foot": [
+    "Lumber & woodworking",
+    "Board feet + cost",
+    "m3 14 14-8 4 3-14 8zM3 14v4l4 3 14-8V9M7 17v4",
+  ],
+  "concrete-cost": [
+    "Ready-mix & bagged",
+    "Material + labor",
+    "m2 8 10-5 10 5-10 5zm0 4 10 5 10-5M2 16l10 5 10-5",
+  ],
+  "paver-base": [
+    "Patios & walkways",
+    "Gravel + leveling sand",
+    "M3 5h18v5H3zM9 5v5m6-5v5M3 14h18M3 19h18",
+  ],
+  "fence-post": [
+    "Fencing",
+    "Post count + concrete",
+    "M5 21V5l2-2 2 2v16m6 0V5l2-2 2 2v16M9 9h6m-6 6h6",
+  ],
+};
+const groups = search
+  ? [
+      { heading: "Popular calculators", tools: calculators.slice(0, 4) },
+      { heading: "More project calculators", tools: calculators.slice(4) },
+    ]
+  : categories.map((heading) => ({
+      heading,
+      tools: calculators.filter((tool) => tool.category === heading),
+    }));
+---
+
+<div data-directory>
+  {
+    search && (
+      <section class="home-hero">
+        <div class="wrap hero-grid">
+          <div>
+            <h1>The right numbers for your next project.</h1>
+            <p>
+              Free calculators for DIY projects, landscaping, and construction.
+              Estimate material volumes, weights, and costs.
+            </p>
+            <label class="search" hidden>
+              <span class="sr-only">Find a calculator</span>
+              <svg
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                aria-hidden="true"
+              >
+                <>
+                  <circle cx="10.5" cy="10.5" r="6" />
+                  <path d="m15 15 5 5" />
+                </>
+              </svg>
+              <input
+                type="search"
+                placeholder="Search for gravel, concrete, or flooring"
+                data-search
+              />
+            </label>
+            <nav class="quick-links" aria-label="Quick calculator links">
+              {calculators.slice(0, 4).map((tool) => (
+                <a href={toolPath(tool.id)}>
+                  {tool.name.replace(" Calculator", "")}
+                </a>
+              ))}
+            </nav>
+            <p role="status" data-search-status />
+          </div>
+          <svg class="hero-diagram" viewBox="0 0 240 160" aria-hidden="true">
+            <defs>
+              <pattern
+                id="hero-grid"
+                width="20"
+                height="20"
+                patternUnits="userSpaceOnUse"
+              >
+                <path d="M20 0H0v20" fill="none" stroke="#dce3dc" />
+              </pattern>
+            </defs>
+            <rect width="240" height="160" rx="8" fill="url(#hero-grid)" />
+            <g stroke="#2f6653" stroke-width="1.6" stroke-linejoin="round">
+              <path d="m50 62 70-32 70 32-70 32z" fill="#e9f1eb" />
+              <path d="m50 62 70 32v32L50 94z" fill="#fff" />
+              <path d="m120 94 70-32v32l-70 32z" fill="#f3f6f1" />
+              <path
+                d="M40 66v32m-4-32h8m-8 32h8m90 37 62-28m-62 24v8m62-36v8"
+                fill="none"
+              />
+            </g>
+          </svg>
+        </div>
+      </section>
+    )
+  }
+  {
+    groups.map(({ heading, tools }) => (
+      <section data-category class:list={["directory-group", { wrap: search }]}>
+        <h2>{heading}</h2>
+        <ul class="card-grid">
+          {tools.map((tool) => (
+            <li data-card data-keywords={tool.keywords}>
+              <a class="card" href={toolPath(tool.id)}>
+                <div class="card-top">
+                  <span class="card-icon">
+                    <svg
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      stroke-width="1.6"
+                      stroke-linejoin="round"
+                      aria-hidden="true"
+                    >
+                      <path d={cardDetails[tool.id][2]} />
+                    </svg>
+                  </span>
+                  <div>
+                    <h3>{tool.name}</h3>
+                    <small>{cardDetails[tool.id][0]}</small>
+                  </div>
+                  <span class="card-arrow" aria-hidden="true">
+                    →
+                  </span>
+                </div>
+                <p>{tool.description}</p>
+                <footer>
+                  <span>{cardDetails[tool.id][1]}</span>
+                </footer>
+              </a>
+            </li>
+          ))}
+        </ul>
+      </section>
+    ))
+  }
+  {
+    search && (
+      <section id="categories" class="wrap directory-group categories">
+        <h2>Browse by category</h2>
+        <div class="category-grid">
+          {[
+            {
+              name: "Landscaping",
+              tools: ["cubic-yard", "gravel", "mulch", "soil", "paver-base"],
+            },
+            {
+              name: "Construction",
+              tools: ["concrete-slab", "concrete-cost", "fence-post"],
+            },
+            {
+              name: "Home improvement",
+              tools: ["square-footage", "board-foot"],
+            },
+          ].map(({ name, tools }) => (
+            <div>
+              <h3>{name}</h3>
+              <ul>
+                {calculators
+                  .filter((tool) => tools.includes(tool.id))
+                  .map((tool) => (
+                    <li>
+                      <a href={toolPath(tool.id)}>{tool.name}</a>
+                    </li>
+                  ))}
+              </ul>
+            </div>
+          ))}
+        </div>
+      </section>
+    )
+  }
+</div>
+<script>
+  const search = document.querySelector("[data-search]");
+  if (search instanceof HTMLInputElement) {
+    const label = search.closest("label");
+    if (label) label.hidden = false;
+    search.addEventListener("input", () => {
+      const terms = search.value.toLowerCase().trim().split(/\s+/);
+      let count = 0;
+      for (const group of document.querySelectorAll("[data-category]")) {
+        if (!(group instanceof HTMLElement)) continue;
+        const cards = [...group.querySelectorAll("[data-card]")].filter(
+          (card) => card instanceof HTMLElement,
+        );
+        for (const card of cards) {
+          const text =
+            `${card.textContent} ${card.dataset.keywords}`.toLowerCase();
+          card.hidden = !terms.every((term) => text.includes(term));
+          if (!card.hidden) count++;
+        }
+        group.hidden = cards.every((card) => card.hidden);
+      }
+      const status = document.querySelector("[data-search-status]");
+      const categories = document.querySelector("#categories");
+      if (categories instanceof HTMLElement)
+        categories.hidden = Boolean(search.value.trim());
+      if (status)
+        status.textContent = search.value.trim()
+          ? count
+            ? `${count} ${count === 1 ? "calculator" : "calculators"} found.`
+            : "No calculators match your search."
+          : "";
+    });
+  }
+</script>

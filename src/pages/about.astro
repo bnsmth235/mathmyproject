@@ -1,0 +1,33 @@
+---
+import Site from "../layouts/Site.astro";
+const contact = import.meta.env.SITE_CONTACT_EMAIL?.trim();
+---
+
+<Site
+  title="About"
+  description="About Math My Project and how its free material calculators work."
+>
+  <div class="article intro">
+    <h1>About Math My Project</h1>
+    <p>
+      Math My Project is a collection of free calculators for construction,
+      landscaping, and DIY work. Use the tools to turn project measurements into
+      material estimates you can take to a supplier.
+    </p>
+    <p>
+      Each calculator shows its formula and a worked example. Unit conversions
+      use standard definitions. Product-specific estimates, including gravel
+      weights and concrete bag yields, show the assumptions used so you can
+      compare them with a supplier’s figures.
+    </p>
+    {
+      contact && (
+        <p>
+          Questions or corrections?{" "}
+          <a href={`mailto:${contact}`}>Email Math My Project</a>.
+        </p>
+      )
+    }
+    <a href="/calculators/">Browse project calculators</a>
+  </div>
+</Site>

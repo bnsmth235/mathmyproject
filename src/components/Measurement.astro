@@ -1,0 +1,34 @@
+---
+import { units } from "../calculators/math";
+interface Props {
+  name: string;
+  label: string;
+  value?: string;
+  unit?: string;
+}
+const { name, label, value = "", unit = "ft" } = Astro.props;
+---
+
+<div class="measurement" data-measurement={name}>
+  <label>
+    <span data-label>{label}</span>
+    <input
+      name={name}
+      type="text"
+      inputmode="decimal"
+      value={value}
+      maxlength="30"
+    />
+  </label>
+  <label>
+    <span class="sr-only" data-unit-label>{label} unit</span>
+    <select name={`${name}-unit`}>
+      {
+        Object.keys(units).map((option) => (
+          <option selected={unit === option}>{option}</option>
+        ))
+      }
+    </select>
+  </label>
+  <small class="error" hidden></small>
+</div>

@@ -1,0 +1,69 @@
+---
+import Site from "../layouts/Site.astro";
+import { advertising } from "../advertising/config";
+const contact = import.meta.env.SITE_CONTACT_EMAIL?.trim();
+---
+
+<Site
+  title="Privacy"
+  description="How Math My Project handles calculator inputs, shared links, and hosting."
+>
+  <div class="article intro">
+    <h1>Privacy</h1>
+    <h2>Calculator inputs</h2>
+    <p>
+      Calculations run in your browser. The site doesn’t store your measurements
+      or require an account. The site uses no analytics scripts.
+    </p>
+    <h2>Shared links</h2>
+    <p>
+      When you copy a share link, its address includes the inputs and options
+      you entered. Anyone with the link can read those values. Opening the link
+      sends the address, including its query, to Cloudflare as part of the web
+      request.
+    </p>
+    <h2>Hosting and search</h2>
+    <p>
+      Cloudflare hosts the site and processes web requests to deliver it. Google
+      Search Console provides search performance reports for the site owner
+      without a tracking script on the site.
+    </p>
+    <h2>Advertising and privacy choices</h2>
+    {
+      advertising.slot ? (
+        <>
+          <p>
+            Google AdSense and its ad partners may process browser or device
+            identifiers and use cookies or similar storage to serve,
+            personalize, and measure ads, subject to applicable requirements and
+            your choices. Shared calculator links do not initialize advertising.
+            See{" "}
+            <a href="https://policies.google.com/technologies/partner-sites">
+              how Google uses data from partner sites
+            </a>
+            .
+          </p>
+          <p>
+            Where available, use the Privacy and cookie settings or Do Not Sell
+            or Share link provided by Google’s Privacy &amp; messaging to change
+            consent or opt out. You can also manage personalization in
+            <a href="https://myadcenter.google.com/"> Google My Ad Center</a>.
+          </p>
+        </>
+      ) : (
+        <p>
+          Advertising is currently disabled. The site does not load advertising
+          scripts.
+        </p>
+      )
+    }
+    {
+      contact && (
+        <p>
+          For privacy questions or requests,{" "}
+          <a href={`mailto:${contact}`}>email Math My Project</a>.
+        </p>
+      )
+    }
+  </div>
+</Site>
