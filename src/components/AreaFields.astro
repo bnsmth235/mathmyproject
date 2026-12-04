@@ -1,0 +1,44 @@
+---
+import Measurement from "./Measurement.astro";
+interface Props {
+  square: boolean;
+  single: boolean;
+  example?: boolean;
+}
+const { square, single, example = false } = Astro.props;
+---
+
+<fieldset data-area>
+  <legend>{single ? "Measurements" : "Area 1"}</legend>
+  {
+    square && (
+      <label>
+        Shape
+        <select name="shape">
+          <option value="rectangle">Rectangle</option>
+          <option value="circle">Circle</option>
+          <option value="triangle">Triangle</option>
+        </select>
+      </label>
+    )
+  }
+  <Measurement name="first" label="Length" value={example ? "9" : ""} />
+  <Measurement name="second" label="Width" value={example ? "9" : ""} />
+  {
+    !square && (
+      <Measurement
+        name="depth"
+        label="Depth"
+        value={example ? "4" : ""}
+        unit="in"
+      />
+    )
+  }
+  {
+    !single && (
+      <button type="button" data-remove>
+        Remove area
+      </button>
+    )
+  }
+</fieldset>

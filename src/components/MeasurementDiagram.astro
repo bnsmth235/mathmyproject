@@ -1,0 +1,78 @@
+---
+import type { Tool } from "../calculators/directory";
+const { tool } = Astro.props as { tool: Tool };
+---
+
+{
+  tool === "square-footage" ? (
+    <svg
+      class="diagram"
+      viewBox="0 0 380 120"
+      role="img"
+      aria-label="Rectangle length and width, circle diameter, and triangle base and perpendicular height"
+    >
+      <g fill="none" stroke="currentColor" stroke-width="2">
+        <>
+          <path d="M24 32h66v55H24z" />
+          <circle cx="163" cy="60" r="28" />
+          <path d="M135 60h56M255 87l49-56 48 56zM304 31v56" />
+        </>
+      </g>
+      <g fill="currentColor" font-size="12">
+        <>
+          <text x="38" y="106">
+            Length
+          </text>
+          <text x="19" y="22">
+            Width
+          </text>
+          <text x="138" y="106">
+            Diameter
+          </text>
+          <text x="290" y="106">
+            Base
+          </text>
+          <text x="313" y="39">
+            Height
+          </text>
+        </>
+      </g>
+    </svg>
+  ) : (
+    <svg
+      class="diagram"
+      viewBox="0 0 310 145"
+      role="img"
+      aria-label="Rectangular volume with length, width, and depth"
+    >
+      <path
+        d="M45 69h120l64-34H109L45 69zM45 69v32h120l64-34V35M165 69v32"
+        fill="var(--tint)"
+        stroke="currentColor"
+        stroke-width="2"
+      />
+      {tool === "gravel" && (
+        <path
+          d="M93 63h1m17-10h1m10 9h1m10-15h1m9 10h1m9-11h1m12 11h1m15-11h1m12-1h1M64 85h1m14 7h1m13-9h1m15 8h1m15-8h1m15 9h1"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="3"
+          stroke-linecap="round"
+        />
+      )}
+      <g fill="currentColor" font-size="13">
+        <>
+          <text x="86" y="121">
+            Length
+          </text>
+          <text x="183" y="106">
+            Width
+          </text>
+          <text x="236" y="57">
+            {tool === "concrete-slab" ? "Thickness" : "Depth"}
+          </text>
+        </>
+      </g>
+    </svg>
+  )
+}

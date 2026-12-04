@@ -1,0 +1,108 @@
+---
+import "../styles/site.css";
+import { advertising } from "../advertising/config";
+interface Props {
+  title: string;
+  description: string;
+  missing?: boolean;
+}
+const { title, description, missing = false } = Astro.props;
+const url = new URL(Astro.url.pathname, Astro.site);
+const fullTitle =
+  Astro.url.pathname === "/" ? title : `${title} | Math My Project`;
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta
+      name="referrer"
+      content={advertising.slot ? "strict-origin" : "no-referrer"}
+    />
+    {
+      advertising.verification && (
+        <meta
+          name="google-adsense-account"
+          content={advertising.verification}
+        />
+      )
+    }
+    {
+      advertising.slot && !missing && (
+        <meta name="adsense-client" content={advertising.client} />
+      )
+    }
+    <script>
+      const client = document.querySelector<HTMLMetaElement>(
+        'meta[name="adsense-client"]',
+      )?.content;
+      const params = new URLSearchParams(location.search);
+      if (
+        client &&
+        location.origin === "https://mathmyproject.com" &&
+        !["area", "estimate", "v"].some((key) => params.has(key))
+      ) {
+        const loader = document.createElement("script");
+        loader.async = true;
+        loader.crossOrigin = "anonymous";
+        loader.src = `https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=${client}`;
+        document.head.append(loader);
+        const placement =
+          document.querySelector<HTMLTemplateElement>("#calculator-ad");
+        if (placement) {
+          placement.replaceWith(placement.content.cloneNode(true));
+          const adsWindow = window as Window & { adsbygoogle?: object[] };
+          (adsWindow.adsbygoogle ??= []).push({});
+        }
+      }
+    </script>
+    <title>{fullTitle}</title>
+    <meta name="description" content={description} />
+    {
+      missing ? (
+        <meta name="robots" content="noindex" />
+      ) : (
+        <link rel="canonical" href={url} />
+      )
+    }
+    <meta property="og:title" content={fullTitle} />
+    <meta property="og:description" content={description} />
+    <meta property="og:type" content="website" />
+    <meta property="og:url" content={url} />
+    <meta property="og:image" content={new URL("/social.png", Astro.site)} />
+    <meta property="og:image:alt" content="Math My Project" />
+    <link rel="icon" href="/mark.svg" type="image/svg+xml" />
+    <link rel="sitemap" href="/sitemap-index.xml" />
+  </head>
+  <body>
+    <a class="skip" href="#main">Skip to content</a>
+    <header class="site-header">
+      <div class="wrap header-inner">
+        <a class="brand" href="/"
+          ><img width="32" height="32" src="/mark.svg" alt="" />Math My Project</a
+        >
+        <nav aria-label="Main navigation">
+          <a href="/calculators/">Calculators</a>
+          <a href="/#categories">Categories</a>
+          <a href="/about/">About</a>
+        </nav>
+      </div>
+    </header>
+    <main
+      class:list={["wrap", { "home-main": Astro.url.pathname === "/" }]}
+      id="main"
+    >
+      <slot />
+    </main>
+    <footer class="site-footer">
+      <div class="wrap footer-inner">
+        <a class="brand" href="/">Math My Project</a>
+        <nav aria-label="Footer">
+          <a href="/about/">About</a><a href="/privacy/">Privacy</a>
+        </nav>
+      </div>
+    </footer>
+  </body>
+</html>

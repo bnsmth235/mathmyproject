@@ -1,0 +1,20 @@
+---
+import Measurement from "./Measurement.astro";
+const { fields } = Astro.props as {
+  fields: (readonly [string, string, string?, string?])[];
+};
+---
+
+{
+  fields.map(([name, label, value, unit]) =>
+    unit ? (
+      <Measurement {name} {label} {value} {unit} />
+    ) : (
+      <label class="option">
+        {label}
+        <input {name} {value} type="text" inputmode="decimal" maxlength="30" />
+        <small class="error" hidden />
+      </label>
+    ),
+  )
+}

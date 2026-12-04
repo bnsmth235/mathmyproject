@@ -1,0 +1,129 @@
+---
+import AreaFields from "./AreaFields.astro";
+import MeasurementDiagram from "./MeasurementDiagram.astro";
+import { densities, bagYields } from "../calculators/math";
+import type { Tool } from "../calculators/directory";
+const { tool } = Astro.props as { tool: Tool };
+const square = tool === "square-footage";
+const gravel = tool === "gravel";
+const concrete = tool === "concrete-slab";
+const multi = square || tool === "cubic-yard";
+---
+
+<div class="calculator" data-calculator={tool}>
+  <form novalidate>
+    <h2>Project measurements</h2>
+    <p class="muted" data-example>
+      Example measurements. Edit them to estimate your project.
+    </p>
+    <div data-areas><AreaFields square={square} single={!multi} example /></div>
+    {
+      multi && (
+        <>
+          <button type="button" data-add>
+            Add area
+          </button>
+          <template>
+            <AreaFields square={square} single={false} />
+          </template>
+        </>
+      )
+    }
+    <label class="option"
+      >Extra material (%)
+      <input
+        name="waste"
+        type="text"
+        inputmode="decimal"
+        value="0"
+        maxlength="30"
+      />
+      <small class="error" hidden></small>
+    </label>
+    {
+      gravel && (
+        <>
+          <label class="option">
+            Gravel type
+            <select name="material">
+              <option value="crushed">Crushed gravel</option>
+              <option value="washed">Washed gravel</option>
+              <option value="clear">Clear gravel</option>
+              <option value="custom">Custom density</option>
+            </select>
+          </label>
+          <label class="option">
+            Bulk density (US short tons per cubic yard)
+            <input
+              name="density"
+              type="text"
+              inputmode="decimal"
+              value={densities.crushed}
+              maxlength="30"
+            />
+            <small class="error" hidden />
+          </label>
+        </>
+      )
+    }
+    {
+      (gravel || concrete) && (
+        <fieldset class="option">
+          <legend>Optional material price</legend>
+          <label>
+            Price (USD)
+            <input
+              name="price"
+              type="text"
+              inputmode="decimal"
+              maxlength="30"
+            />
+            <small class="error" hidden />
+          </label>
+          <label>
+            Price per
+            <select name="priceUnit">
+              <option value="yard">Cubic yard</option>
+              {gravel && <option value="ton">US short ton</option>}
+              {concrete &&
+                Object.keys(bagYields).map((bag) => (
+                  <option value={bag}>{bag}-lb bag</option>
+                ))}
+            </select>
+          </label>
+        </fieldset>
+      )
+    }
+  </form>
+  <section class="results" aria-labelledby="estimate-heading">
+    <h2 id="estimate-heading">Your estimate</h2>
+    <p data-primary class="primary">—</p>
+    <dl data-breakdown></dl>
+    <div class="result-diagram">
+      <MeasurementDiagram tool={tool} />
+    </div>
+    <div class="actions">
+      <button type="button" data-copy disabled>Copy results</button>
+      <button type="button" data-print disabled>Print</button>
+      <button type="button" data-share disabled>Copy link</button>
+    </div>
+    <p class="muted share-note">
+      Anyone with a shared link can see its values.
+    </p>
+    <label data-fallback hidden
+      >Copy manually <textarea readonly></textarea></label
+    >
+    <p class="status" role="status"></p>
+    <noscript
+      ><p>
+        Enable JavaScript to calculate with your own measurements.
+      </p></noscript
+    >
+  </section>
+</div>
+<script>
+  import { setupCalculator } from "../calculators/browser";
+  for (const root of document.querySelectorAll("[data-calculator]")) {
+    if (root instanceof HTMLElement) setupCalculator(root);
+  }
+</script>

@@ -1,0 +1,109 @@
+---
+import Site from "../../layouts/Site.astro";
+import Calculator from "../../components/Calculator.astro";
+import ProjectEstimate from "../../components/ProjectEstimate.astro";
+import CalculatorAd from "../../components/CalculatorAd.astro";
+import { calculators, toolPath } from "../../calculators/directory";
+import { content } from "../../calculators/content";
+export function getStaticPaths() {
+  return calculators.map((tool) => ({
+    params: { tool: tool.id },
+    props: { tool },
+  }));
+}
+const { tool } = Astro.props;
+const details = content[tool.id];
+const url = new URL(toolPath(tool.id), Astro.site).href;
+const crumbs = [
+  { name: "Home", path: "/" },
+  { name: "Calculators", path: "/calculators/" },
+  { name: tool.name, path: toolPath(tool.id) },
+];
+const schema = {
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "BreadcrumbList",
+      itemListElement: crumbs.map(({ name, path }, i) => ({
+        "@type": "ListItem",
+        position: i + 1,
+        name,
+        item: new URL(path, Astro.site).href,
+      })),
+    },
+    {
+      "@type": "WebApplication",
+      name: tool.name,
+      url,
+      description: tool.description,
+      applicationCategory: "UtilitiesApplication",
+      offers: { "@type": "Offer", price: 0, priceCurrency: "USD" },
+    },
+  ],
+};
+---
+
+<Site title={details.title} description={tool.description}>
+  <nav class="breadcrumbs" aria-label="Breadcrumb">
+    <ol>
+      {
+        crumbs.map(({ name, path }, i) => (
+          <li>
+            {i === 2 ? (
+              <span aria-current="page">{name}</span>
+            ) : (
+              <a href={path}>{name}</a>
+            )}
+          </li>
+        ))
+      }
+    </ol>
+  </nav>
+  <div class="intro tool-intro">
+    <h1>{tool.name}</h1><p>{tool.description}</p>
+  </div>
+  {
+    tool.id === "cubic-yard" ||
+    tool.id === "gravel" ||
+    tool.id === "concrete-slab" ||
+    tool.id === "square-footage" ? (
+      <Calculator tool={tool.id} />
+    ) : (
+      <ProjectEstimate tool={tool.id} />
+    )
+  }
+  <article class="article">
+    <h2>Formula</h2><p>{details.formula}</p>
+    <h2>Worked example</h2><p>{details.example}</p>
+    <h2>{details.question}</h2><p>{details.answer}</p>
+    <CalculatorAd />
+    {
+      details.source && (
+        <p>
+          <a href={details.source}>
+            Source for{" "}
+            {tool.id === "gravel"
+              ? "bulk density estimates"
+              : "example bag yields"}
+          </a>
+        </p>
+      )
+    }
+    <h2>Related calculators</h2>
+    <ul>
+      {
+        details.related.map((id) => (
+          <li>
+            <a href={toolPath(id)}>
+              {calculators.find((item) => item.id === id)!.name}
+            </a>
+          </li>
+        ))
+      }
+    </ul>
+  </article>
+  <script
+    type="application/ld+json"
+    set:html={JSON.stringify(schema).replace(/</g, "\\u003c")}
+  />
+</Site>

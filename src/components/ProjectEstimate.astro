@@ -1,0 +1,289 @@
+---
+import EstimateFields from "./EstimateFields.astro";
+import { bagYields } from "../calculators/math";
+import type { Tool } from "../calculators/directory";
+const { tool } = Astro.props as { tool: Tool };
+const garden = tool === "mulch" || tool === "soil";
+const lumber = tool === "board-foot";
+const concrete = tool === "concrete-cost";
+const paving = tool === "paver-base";
+const multi = garden || lumber;
+type Field = readonly [string, string, string?, string?];
+const rectangle: Field[] = [
+  ["length", "Length", "10", "ft"],
+  ["width", "Width", "12", "ft"],
+];
+const measurements: Field[] = lumber
+  ? [
+      ["thickness", "Thickness", "2", "in"],
+      ["width", "Width", "6", "in"],
+      ["length", "Length", "8", "ft"],
+      ["boards", "Number of boards", "1"],
+    ]
+  : garden
+    ? [
+        ...rectangle,
+        [
+          "depth",
+          tool === "mulch" ? "Mulch depth" : "Soil fill depth",
+          tool === "mulch" ? "3" : "10",
+          "in",
+        ],
+      ]
+    : concrete
+      ? [...rectangle, ["depth", "Slab thickness", "4", "in"]]
+      : paving
+        ? [
+            ...rectangle,
+            ["base", "Gravel base depth", "6", "in"],
+            ["sand", "Leveling sand depth", "1", "in"],
+          ]
+        : [
+            ["length", "Fence length", "25", "ft"],
+            ["spacing", "Maximum post spacing", "8", "ft"],
+            ["diameter", "Hole diameter", "12", "in"],
+            ["depth", "Concrete-filled hole depth", "24", "in"],
+            ["postWidth", "Actual post width", "6", "in"],
+            ["postThickness", "Actual post thickness", "6", "in"],
+          ];
+const bulk: Field = ["bulkRate", "Bulk price (USD/yd³)"];
+const bagPrice: Field = ["bagRate", "Price per bag (USD)"];
+---
+
+<div class="calculator" data-project-estimate={tool}>
+  <form novalidate>
+    <h2>Project measurements</h2>
+    <p class="muted">Example dimensions. Edit them to estimate your project.</p>
+    {
+      tool === "soil" && (
+        <label class="option">
+          Project type
+          <select name="mode">
+            <option value="bed">Raised beds or planters</option>
+            <option value="garden">General garden coverage</option>
+          </select>
+        </label>
+      )
+    }
+    {
+      lumber && (
+        <label class="option">
+          Dimension basis
+          <select name="basis">
+            <option>Actual measured dimensions</option>
+            <option>Supplier billing dimensions (may be nominal)</option>
+          </select>
+        </label>
+      )
+    }
+    <div data-entries>
+      <fieldset data-entry>
+        <legend
+          >{lumber ? "Lumber entry" : multi ? "Area" : "Dimensions"}</legend
+        >
+        <EstimateFields fields={measurements} />
+        {
+          multi && (
+            <button type="button" data-remove disabled>
+              Remove
+            </button>
+          )
+        }
+      </fieldset>
+    </div>
+    {
+      multi && (
+        <>
+          <button type="button" data-add>
+            {lumber ? "Add lumber entry" : "Add area"}
+          </button>
+          <template>
+            <fieldset data-entry>
+              <legend>{lumber ? "Lumber entry" : "Area"}</legend>
+              <EstimateFields
+                fields={measurements.map(([name, label, value, unit]) => [
+                  name,
+                  label,
+                  unit ? "" : value,
+                  unit,
+                ])}
+              />
+              <button type="button" data-remove>
+                Remove
+              </button>
+            </fieldset>
+          </template>
+        </>
+      )
+    }
+    {
+      (garden || concrete) && (
+        <EstimateFields fields={[["waste", "Extra material (%)", "0"]]} />
+      )
+    }
+    {
+      garden && (
+        <label class="option">
+          Bag volume
+          <select name="gardenBag">
+            {[1, 1.5, 2, 3].map((size) => (
+              <option value={size} selected={size === 2}>
+                {size} ft³
+              </option>
+            ))}
+            {[20, 25, 40, 50].map((size) => (
+              <option value={size / (1000 * 0.3048 ** 3)}>{size} L</option>
+            ))}
+          </select>
+        </label>
+      )
+    }
+    {
+      (concrete || tool === "fence-post") && (
+        <label class="option">
+          Concrete bag size and example yield
+          <select name="concreteBag">
+            {Object.entries(bagYields).map(([size, yieldFt]) => (
+              <option value={size} selected={size === "80"}>
+                {size} lb ({Math.round(Number(size) * 0.45359237)} kg),{" "}
+                {yieldFt} ft³
+              </option>
+            ))}
+          </select>
+        </label>
+      )
+    }
+    {
+      paving && (
+        <fieldset class="option">
+          <legend>Optional paver count and material weights</legend>
+          <label>
+            <input type="checkbox" name="countPavers" /> Estimate paver count
+          </label>
+          <div data-paver-size hidden>
+            <EstimateFields
+              fields={[
+                ["paverLength", "Paver length", "12", "in"],
+                ["paverWidth", "Paver width", "12", "in"],
+                ["joint", "Joint width", "0", "in"],
+              ]}
+            />
+          </div>
+          <EstimateFields
+            fields={[
+              ["gravelDensity", "Gravel bulk density (US short tons/yd³)"],
+              ["sandDensity", "Sand bulk density (US short tons/yd³)"],
+            ]}
+          />
+        </fieldset>
+      )
+    }
+    <fieldset class="option">
+      <legend>Optional prices</legend>
+      {
+        garden ? (
+          <EstimateFields fields={[bulk, bagPrice]} />
+        ) : lumber ? (
+          <EstimateFields
+            fields={[["boardRate", "Price per board foot (USD)"]]}
+          />
+        ) : concrete ? (
+          <div class="estimate-columns">
+            <div>
+              <h3>Ready-mix</h3>
+              <EstimateFields
+                fields={[
+                  ["bulkRate", "Ready-mix price (USD/yd³)"],
+                  ["deliveryBulk", "Ready-mix delivery (USD)"],
+                  ["laborBulk", "Ready-mix labor (USD)"],
+                ]}
+              />
+            </div>
+            <div>
+              <h3>Bagged</h3>
+              <EstimateFields
+                fields={[
+                  bagPrice,
+                  ["deliveryBags", "Bagged concrete delivery (USD)"],
+                  ["laborBags", "Bagged concrete labor (USD)"],
+                ]}
+              />
+            </div>
+          </div>
+        ) : paving ? (
+          <EstimateFields
+            fields={[
+              ["gravelRate", "Gravel price (USD/yd³)"],
+              ["sandRate", "Sand price (USD/yd³)"],
+              ["paverRate", "Price per paver (USD)"],
+            ]}
+          />
+        ) : (
+          <EstimateFields
+            fields={[bagPrice, ["postRate", "Price per post (USD)"]]}
+          />
+        )
+      }
+    </fieldset>
+  </form>
+  <section class="results" aria-labelledby="estimate-heading">
+    <h2 id="estimate-heading">Your estimate</h2>
+    <p data-primary class="primary">—</p>
+    <dl data-breakdown></dl>
+    {
+      (concrete || garden) && (
+        <div class="estimate-columns">
+          <div>
+            <>
+              <h3>{concrete ? "Ready-mix" : "Bulk"}</h3>
+              <dl data-bulk />
+            </>
+          </div>
+          <div>
+            <>
+              <h3>Bagged</h3>
+              <dl data-bagged />
+            </>
+          </div>
+        </div>
+      )
+    }
+    {
+      paving && (
+        <figure class="paver-profile">
+          <div>Pavers</div>
+          <div>Leveling sand</div>
+          <div>Aggregate base</div>
+          <figcaption>
+            Layer cross-section, illustrative and out of scale.
+          </figcaption>
+        </figure>
+      )
+    }
+    <div class="actions">
+      <button type="button" data-copy disabled>Copy results</button>
+      <button type="button" data-print disabled>Print</button>
+      <button type="button" data-share disabled>Copy link</button>
+    </div>
+    <p class="muted share-note">
+      Anyone with a shared link can see its values.
+    </p>
+    <label data-fallback hidden
+      >Copy manually <textarea readonly></textarea></label
+    >
+    <p class="status" role="status"></p>
+    <noscript
+      ><p>
+        Enable JavaScript to calculate with your own measurements.
+      </p></noscript
+    >
+  </section>
+</div>
+<script>
+  import { setupProjectEstimate } from "../calculators/project-browser";
+  for (const root of document.querySelectorAll<HTMLElement>(
+    "[data-project-estimate]",
+  )) {
+    setupProjectEstimate(root);
+  }
+</script>

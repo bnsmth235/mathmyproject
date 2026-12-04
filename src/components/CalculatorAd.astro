@@ -1,0 +1,20 @@
+---
+import { advertising } from "../advertising/config";
+---
+
+{
+  advertising.slot && (
+    <template id="calculator-ad">
+      <aside class="calculator-ad" aria-label="Advertisement">
+        <p>Advertisements</p>
+        <ins
+          class="adsbygoogle"
+          data-ad-client={advertising.client}
+          data-ad-slot={advertising.slot}
+          data-ad-format="horizontal"
+          data-full-width-responsive="true"
+        />
+      </aside>
+    </template>
+  )
+}

@@ -1,0 +1,9 @@
+{
+  "name": "math-my-project",
+  "compatibility_date": "2026-12-04",
+  "assets": {
+    "directory": "./dist",
+    "html_handling": "auto-trailing-slash",
+    "not_found_handling": "404-page",
+  },
+}
